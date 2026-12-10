@@ -27,20 +27,21 @@ Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay 
 
 ## Bước 2: list hiện hạn
 
-- Chế độ và mức hỏi trước đã dùng: ...
+- Chế độ và mức hỏi trước đã dùng: Fast, hỏi trước từng lệnh terminal và từng thay đổi tệp
 
 | Nguồn bằng chứng | Lệnh đã chạy | Kết quả đọc được |
 |---|---|---|
-| Bộ kiểm tra | `node kiem_tra.js 2` | ... |
-| Diff | ... | ... |
-| Chạy thật | ... | ... |
-| Bản lưu | `git diff --no-index ../ban_luu_b2.txt ../ban_sau_b2.txt` | ... |
+| Bộ kiểm tra | `node kiem_tra.js 2` | `14/14 tình huống đạt.`; hỏng: không có |
+| Diff | `git status --short`, `git diff --stat` | Agent đụng đúng 1 tệp: `M todo.js` (`2 insertions(+), 1 deletion(-)`), chỉ thêm hậu tố `(hạn ...)` trong hàm `list()` |
+| Chạy thật | `node todo.js add "Nộp báo cáo" --han 2026-12-20`, `node todo.js done 4`, `node todo.js list` | In đúng `#1 [ ] Đặt phòng họp`, `#2 [x] Gửi lịch demo`, `#3 [ ] Soát lại báo cáo tuần`, `#4 [x] Nộp báo cáo (hạn 2026-12-20)` |
+| Bản lưu | `git diff --no-index ../ban_luu_b2.txt ../ban_sau_b2.txt` | Không in gì (mã thoát `0`, dữ liệu cũ không đổi một ký tự) |
 
 | Điều thấy | Quyết định | Vì sao |
 |---|---|---|
-| ... | ... | ... |
+| Chỉ gắn hậu tố `(hạn ${t.due})` khi `t.due` có giá trị, giữ nguyên việc không có `due` và dữ liệu cũ | Giữ | Đạt 14/14 `kiem_tra.js 2`, không in `(hạn undefined)` và giữ nguyên bản lưu dữ liệu cũ |
+| Không thấy chỗ hỏng (không tệp thừa, không dòng debug, `done` không làm mất trường `due`) | Giữ | Xác nhận bằng `git status --short` (`M todo.js`), `git diff --stat` (`+2/-1`) và `node kiem_tra.js 2` |
 
-Số lượt gửi cho agent: ... | Số lần quay lui: ... | Bộ kiểm tra ngay khi agent báo xong: .../... | Sau khi xử lý: .../...
+Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay khi agent báo xong: 14/14 | Sau khi xử lý: 14/14
 
 ## Bước 3: lệnh due
 
