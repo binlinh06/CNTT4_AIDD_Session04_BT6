@@ -45,17 +45,19 @@ Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay 
 
 ## Bước 3: lệnh due
 
-- Chế độ và mức hỏi trước đã dùng: ...
+- Chế độ và mức hỏi trước đã dùng: Planning, hỏi trước từng lệnh terminal và từng thay đổi tệp
 
 | Nguồn bằng chứng | Lệnh đã chạy | Kết quả đọc được |
 |---|---|---|
-| Bộ kiểm tra | `node kiem_tra.js 3` | ... |
-| Diff | ... | ... |
-| Chạy thật | ... | ... |
-| Bản lưu | `git diff --no-index ../ban_luu_b3.txt ../ban_sau_b3.txt` | ... |
+| Bộ kiểm tra | `node kiem_tra.js 3` | `20/20 tình huống đạt.`; hỏng: không có |
+| Diff | `git status --short`, `git diff --stat` | Agent đụng đúng 1 tệp: `M todo.js` (`26 insertions(+), 2 deletions(-)`), thêm `todayLocal()`, `due(args)`, đăng ký vào `commands` và cập nhật dòng `Cách dùng` |
+| Chạy thật | `node todo.js due 2026-12-20`, `node todo.js due 2026-12-01`, `node todo.js due 2026-13-40` | Lần 1 in đúng 3 việc xếp theo hạn rồi số (`#4`, `#6` gắn `, quá hạn`, `#5` không gắn); lần 2 in `Không có việc đến hạn.`; lần 3 báo lỗi 1 dòng `Ngày không hợp lệ: "2026-13-40".` (mã thoát `1`) |
+| Bản lưu | `git diff --no-index ../ban_luu_b3.txt ../ban_sau_b3.txt` | Không in gì (mã thoát `0`, dữ liệu cũ không bị ảnh hưởng) |
 
 | Điều thấy | Quyết định | Vì sao |
 |---|---|---|
-| ... | ... | ... |
+| Hàm `todayLocal()` lấy ngày theo giờ địa phương của máy (`getFullYear`, `getMonth`, `getDate`) thay vì UTC | Giữ | Tránh lệch ngày do múi giờ `+07:00`, đạt mục `due không đưa ngày` trong `kiem_tra.js 3` |
+| Hàm `due(args)` chỉ đọc dữ liệu, tái sử dụng `isValidDate()`, lọc `!t.done && t.due && t.due <= target`, sắp xếp `due` tăng dần rồi `id` tăng dần, gắn `, quá hạn` khi `t.due < target` | Giữ | Đạt đủ 20/20 `kiem_tra.js 3`, đúng hợp đồng `HOP_DONG_V2.md` và không sửa `todos.json` |
+| Không thấy chỗ hỏng (không tệp thừa, không dòng debug, giữ nguyên 3 lệnh cũ) | Giữ | Xác nhận bằng `git status --short` (`M todo.js`), `git diff --stat` (`+26/-2`) và so bản lưu không khác biệt |
 
-Số lượt gửi cho agent: ... | Số lần quay lui: ... | Bộ kiểm tra ngay khi agent báo xong: .../... | Sau khi xử lý: .../...
+Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay khi agent báo xong: 20/20 | Sau khi xử lý: 20/20
